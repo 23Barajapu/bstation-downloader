@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bstation Video Hunter - Alat Unduh Gambar Bergerak</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0b0813 0%, #171128 50%, #0d0614 100%);
+            --primary: #8b5cf6;
+            --primary-glow: rgba(139, 92, 246, 0.4);
+            --secondary: #d946ef;
+            --secondary-glow: rgba(217, 70, 239, 0.4);
+            --accent: #06b6d4;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --card-border: rgba(255, 255, 255, 0.07);
+            --success: #10b981;
+            --error: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            position: relative;
+            padding: 2rem 1rem;
+        }
+
+        /* Decorative blur background elements */
+        .blur-sphere {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            z-index: 0;
+            opacity: 0.3;
+            pointer-events: none;
+            animation: drift 15s infinite alternate ease-in-out;
+        }
+
+        .sphere-1 {
+            width: 300px;
+            height: 300px;
+            background: var(--primary);
+            top: 15%;
+            left: 10%;
+        }
+
+        .sphere-2 {
+            width: 400px;
+            height: 400px;
+            background: var(--secondary);
+            bottom: 10%;
+            right: 5%;
+            animation-duration: 20s;
+        }
+
+        @keyframes drift {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(50px, 30px) scale(1.2); }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+            z-index: 10;
+            position: relative;
+        }
+
+        /* Glassmorphic Card */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid var(--card-border);
+            border-radius: 28px;
+            padding: 3rem 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .logo-area {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 20px;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 10px 25px var(--primary-glow);
+            animation: pulse-glow 3s infinite alternate;
+        }
+
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 10px 25px var(--primary-glow); }
+            100% { box-shadow: 0 10px 35px var(--secondary-glow); }
+        }
+
+        .logo-area svg {
+            width: 36px;
+            height: 36px;
+            fill: white;
+        }
+
+        h1 {
+            font-size: 2.25rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            background: linear-gradient(135deg, #ffffff 30%, #e2e8f0 70%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1rem;
+            font-weight: 400;
+        }
+
+        /* Input Group */
+        .input-wrapper {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 1.25rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            pointer-events: none;
+            transition: color 0.3s ease;
+        }
+
+        .url-input {
+            width: 100%;
+            padding: 1.15rem 1.25rem 1.15rem 3.25rem;
+            background: rgba(0, 0, 0, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .url-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 20px var(--primary-glow);
+            background: rgba(0, 0, 0, 0.35);
+        }
+
+        .url-input:focus + .input-icon {
+            color: var(--primary);
+        }
+
+        .url-input::placeholder {
+            color: rgba(255, 255, 255, 0.25);
+        }
+
+        /* Modern Gradient Button */
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            width: 100%;
+            padding: 1.15rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 20px rgba(139, 92, 246, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .btn:hover::after {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(217, 70, 239, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn:disabled {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: none;
+            margin-top: 1rem;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Progress Card Area */
+        .progress-container {
+            margin-top: 2rem;
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .status-badge {
+            background: rgba(139, 92, 246, 0.15);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            color: var(--primary);
+            padding: 0.35rem 0.85rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .status-badge.success {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: rgba(16, 185, 129, 0.3);
+            color: var(--success);
+        }
+
+        .status-badge.error {
+            background: rgba(239, 68, 68, 0.15);
+            border-color: rgba(239, 68, 68, 0.3);
+            color: var(--error);
+        }
+
+        .percent-text {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: white;
+        }
+
+        /* Modern Progress Bar Outer */
+        .progress-bar-outer {
+            width: 100%;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 30px;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Glowing Progress Bar Inner */
+        .progress-bar-inner {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 30px;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px var(--primary-glow);
+            position: relative;
+        }
+
+        .download-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+            background: rgba(0,0,0,0.15);
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+        }
+
+        .meta-item span {
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Live Console Logger */
+        .console-container {
+            margin-top: 1.5rem;
+        }
+
+        .console-title {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .console-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 8px var(--accent);
+        }
+
+        .console-dot.pulsing {
+            animation: pulse-dot 1s infinite alternate;
+        }
+
+        @keyframes pulse-dot {
+            0% { opacity: 0.4; }
+            100% { opacity: 1; }
+        }
+
+        .console-log {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 1.25rem;
+            height: 180px;
+            overflow-y: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.8);
+            scroll-behavior: smooth;
+        }
+
+        .console-log::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .console-log::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .console-log::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .console-line {
+            margin-bottom: 0.35rem;
+            word-break: break-all;
+        }
+
+        .console-line.success { color: var(--success); }
+        .console-line.error { color: var(--error); }
+        .console-line.info { color: var(--accent); }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 2rem;
+            color: rgba(255, 255, 255, 0.25);
+            font-size: 0.8rem;
+            letter-spacing: 0.05em;
+        }
+
+        /* Spinner for loading state */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="blur-sphere sphere-1"></div>
+    <div class="blur-sphere sphere-2"></div>
+
+    <div class="container">
+        <div class="card">
+            
+            <div class="header">
+                <div class="logo-area">
+                    <!-- Custom SVG Logo -->
+                    <svg viewBox="0 0 24 24">
+                        <path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8 12.5v-9l6 4.5-6 4.5z"/>
+                    </svg>
+                </div>
+                <h1>BSTATION HUNTER</h1>
+                <p class="subtitle">Unduh video dari Bstation ke file lokal tanpa batas! 🦖</p>
+            </div>
+
+            <div class="input-wrapper">
+                <input type="text" id="urlInput" class="url-input" placeholder="Masukkan URL video Bstation (bilibili.tv)..." autocomplete="off">
+                <div class="input-icon">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                    </svg>
+                </div>
+            </div>
+
+            <button id="downloadBtn" class="btn">
+                <span class="btn-text">Download Video! 🪓</span>
+                <div class="spinner" id="btnSpinner"></div>
+            </button>
+
+            <!-- Progress & Logs Area -->
+            <div class="progress-container" id="progressContainer">
+                <div class="progress-header">
+                    <div class="status-badge" id="statusBadge">
+                        <span class="console-dot pulsing" id="badgeDot"></span>
+                        <span id="badgeText">Menghubungkan...</span>
+                    </div>
+                    <div class="percent-text" id="percentText">0%</div>
+                </div>
+
+                <div class="progress-bar-outer">
+                    <div class="progress-bar-inner" id="progressBar"></div>
+                </div>
+
+                <div class="download-meta" id="downloadMeta">
+                    <div class="meta-item">kecepatan Download: <span id="speedVal">0 KB/s</span></div>
+                    <div class="meta-item">Waktu tersisa: <span id="etaVal">N/A</span></div>
+                </div>
+
+                <div class="console-container">
+                    <div class="console-title">
+                        <span class="console-dot"></span>
+                        <span>Catatan Berburu (Live Logs)</span>
+                    </div>
+                    <div class="console-log" id="consoleLog">
+                        <!-- Live log lines will be inserted here -->
+                    </div>
+                </div>
+
+                <!-- Success action button -->
+                <button id="openFolderBtn" class="btn btn-secondary" style="display: none;">
+                    📂 BUKA SARANG UNDUHAN
+                </button>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            ANTIGRAVITY CAVEMAN SYSTEMS • VERSI BATU TEBAL 🦍
+        </div>
+    </div>
+
+    <script>
+        const urlInput = document.getElementById('urlInput');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const btnSpinner = document.getElementById('btnSpinner');
+        const progressContainer = document.getElementById('progressContainer');
+        const statusBadge = document.getElementById('statusBadge');
+        const badgeDot = document.getElementById('badgeDot');
+        const badgeText = document.getElementById('badgeText');
+        const percentText = document.getElementById('percentText');
+        const progressBar = document.getElementById('progressBar');
+        const speedVal = document.getElementById('speedVal');
+        const etaVal = document.getElementById('etaVal');
+        const consoleLog = document.getElementById('consoleLog');
+        const openFolderBtn = document.getElementById('openFolderBtn');
+
+        let eventSource = null;
+
+        function addConsoleLine(text, type = 'normal') {
+            const line = document.createElement('div');
+            line.className = 'console-line ' + type;
+            line.innerText = text;
+            consoleLog.appendChild(line);
+            consoleLog.scrollTop = consoleLog.scrollHeight;
+        }
+
+        function setStatus(text, type = 'running') {
+            badgeText.innerText = text;
+            statusBadge.className = 'status-badge';
+            badgeDot.className = 'console-dot';
+            
+            if (type === 'success') {
+                statusBadge.classList.add('success');
+                badgeDot.style.background = 'var(--success)';
+                badgeDot.style.boxShadow = 'none';
+            } else if (type === 'error') {
+                statusBadge.classList.add('error');
+                badgeDot.style.background = 'var(--error)';
+                badgeDot.style.boxShadow = 'none';
+            } else {
+                badgeDot.classList.add('pulsing');
+                badgeDot.style.background = 'var(--accent)';
+                badgeDot.style.boxShadow = '0 0 8px var(--accent)';
+            }
+        }
+
+        downloadBtn.addEventListener('click', () => {
+            const url = urlInput.value.trim();
+            if (!url) {
+                alert('Tolong masukkan URL video Bstation dulu, Ugh!');
+                return;
+            }
+
+            // Reset UI
+            downloadBtn.disabled = true;
+            btnSpinner.style.display = 'block';
+            progressContainer.style.display = 'block';
+            consoleLog.innerHTML = '';
+            progressBar.style.width = '0%';
+            percentText.innerText = '0%';
+            speedVal.innerText = '0 KB/s';
+            etaVal.innerText = 'N/A';
+            openFolderBtn.style.display = 'none';
+            
+            setStatus('Menghubungkan ke sarang Bstation...', 'running');
+            addConsoleLine('[System] Memulai mantra berburu video...', 'info');
+
+            // Close existing event source if any
+            if (eventSource) {
+                eventSource.close();
+            }
+
+            // Start SSE Stream
+            const streamUrl = `/stream?url=${encodeURIComponent(url)}`;
+            eventSource = new EventSource(streamUrl);
+
+            eventSource.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+
+                if (data.type === 'status') {
+                    setStatus(data.message, 'running');
+                    addConsoleLine('[Status] ' + data.message, 'info');
+                } 
+                else if (data.type === 'log') {
+                    addConsoleLine(data.message, 'normal');
+                } 
+                else if (data.type === 'progress') {
+                    const percent = data.percent;
+                    progressBar.style.width = percent + '%';
+                    percentText.innerText = Math.round(percent) + '%';
+                    
+                    if (data.speed) speedVal.innerText = data.speed;
+                    if (data.eta) etaVal.innerText = data.eta;
+                    
+                    if (percent > 0 && percent < 100) {
+                        setStatus('Sedang menarik video (' + Math.round(percent) + '%)...', 'running');
+                    }
+                } 
+                else if (data.type === 'success') {
+                    setStatus('Berhasil! Video ditangkap! 🎉', 'success');
+                    addConsoleLine('[Sukses] ' + data.message, 'success');
+                    progressBar.style.width = '100%';
+                    percentText.innerText = '100%';
+                    
+                    // Show open folder button
+                    openFolderBtn.style.display = 'flex';
+                } 
+                else if (data.type === 'error') {
+                    setStatus('Gagal! Rusa kabur! ❌', 'error');
+                    addConsoleLine('[Error] Terjadi kesalahan: ' + data.message, 'error');
+                } 
+                else if (data.type === 'done') {
+                    eventSource.close();
+                    downloadBtn.disabled = false;
+                    btnSpinner.style.display = 'none';
+                    addConsoleLine('[System] Berburu selesai.', 'info');
+                }
+            };
+
+            eventSource.onerror = function() {
+                setStatus('Koneksi terputus! ❌', 'error');
+                addConsoleLine('[Error] Koneksi Server-Sent Events terputus.', 'error');
+                eventSource.close();
+                downloadBtn.disabled = false;
+                btnSpinner.style.display = 'none';
+            };
+        });
+
+        openFolderBtn.addEventListener('click', () => {
+            fetch('/open-folder')
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status !== 'success') {
+                        alert('Gagal membuka folder: ' + data.message);
+                    }
+                })
+                .catch(err => {
+                    alert('Gagal memanggil mantra buka folder: ' + err);
+                });
+        });
+    </script>
+</body>
+</html>
